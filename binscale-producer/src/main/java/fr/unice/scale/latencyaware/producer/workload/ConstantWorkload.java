@@ -15,6 +15,7 @@ import java.util.UUID;
 import static fr.unice.scale.latencyaware.common.constant.CommonVariables.HEADER_EVENT_ID;
 import static fr.unice.scale.latencyaware.producer.constant.Variables.PRODUCER_ID;
 
+@Deprecated
 public class ConstantWorkload extends AbstractWorkload {
     static Instant start = Instant.now();
     final Logger log = LogManager.getLogger(ConstantWorkload.class);

@@ -17,6 +17,7 @@ import static fr.unice.scale.latencyaware.common.constant.CommonVariables.HEADER
 import static fr.unice.scale.latencyaware.producer.constant.Variables.PARTITION_WEIGHTS;
 import static fr.unice.scale.latencyaware.producer.constant.Variables.PRODUCER_ID;
 
+@Deprecated
 public class NonUniformWorkload extends AbstractWorkload {
     final Logger log = LogManager.getLogger(NonUniformWorkload.class);
 

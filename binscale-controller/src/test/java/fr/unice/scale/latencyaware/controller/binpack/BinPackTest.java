@@ -65,6 +65,8 @@ public class BinPackTest {
                 }
         );
 
+        cgMetaData.getConsumerMetaData(consumer).setDynamicProcessingCapacity(200);
+
         cgMetaData.getPartitionsMetaData().forEach((p, pmd) -> {
             pmd.setLatency(100);
             pmd.setArrivalRate(Map.of(EXTERNAL_GROUP_NAME, 10.0));
@@ -85,7 +87,7 @@ public class BinPackTest {
 
         assertNotNull(decision);
         assertEquals(Action.UP, decision.getAction(), "Expected UP decision");
-        assertEquals(2, decision.getAssociations().size(), "Expected 2 ");
+        assertEquals(2, decision.getAssociations().size(), "Expected 2");
     }
 
     @Test

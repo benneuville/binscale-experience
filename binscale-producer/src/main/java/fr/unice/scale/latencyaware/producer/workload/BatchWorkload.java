@@ -17,8 +17,8 @@ import static fr.unice.scale.latencyaware.producer.constant.Variables.PARTITION_
 import static fr.unice.scale.latencyaware.producer.constant.Variables.PRODUCER_ID;
 
 
-public class BiasedWorkload extends AbstractWorkload {
-    final Logger log = LogManager.getLogger(BiasedWorkload.class);
+public class BatchWorkload extends AbstractWorkload {
+    final Logger log = LogManager.getLogger(BatchWorkload.class);
 
     @Override
     public void startWorkload(BinscaleKafkaProducerConfig config, KafkaProducer<String, EventCustomer> producer) throws IOException, URISyntaxException, InterruptedException {
@@ -37,7 +37,7 @@ public class BiasedWorkload extends AbstractWorkload {
         }
 
         for (int i = 0; i < wrld.getTimestamps().size(); i++) {
-            log.info("sending a batch of authorizations of size:{}",
+            log.info("sending a batch of size:{}",
                     Math.ceil(wrld.getRate(i)));
             ArrivalRate = (float) Math.ceil(wrld.getRate(i));
 

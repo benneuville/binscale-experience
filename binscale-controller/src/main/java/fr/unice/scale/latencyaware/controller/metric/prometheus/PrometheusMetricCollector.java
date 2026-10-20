@@ -125,7 +125,7 @@ public class PrometheusMetricCollector {
         return clientMetricCollector.mappedResultQuery(queryBuilder.build(), TAG_KAFKA_PARTITION, Integer.class, DoubleMetric.class);
     }
 
-    public DoubleMetric avgProcessingRate(ConsumerGroup consumerGroup) throws MetricResultEmptyException {
+    public DoubleMetric processingRate(ConsumerGroup consumerGroup) throws MetricResultEmptyException {
 
         SimpleQueryBuilder queryBuilder = SimpleQueryBuilder.builder()
                 .query(
@@ -178,8 +178,8 @@ public class PrometheusMetricCollector {
                 // AVG lag
                 Double avgLag = lagByPartition.values().stream().reduce(0.0, (sum, metric) -> sum + metric.getValue(), Double::sum) / lagByPartition.size();
                 for (Integer partitionId : lagByPartition.keySet()) {
-//                    metaData.getPartitionMetaData(partitionId).setLag(lagByPartition.get(partitionId).getValue().longValue());
-                    metaData.getPartitionMetaData(partitionId).setLag(avgLag.longValue());
+                    metaData.getPartitionMetaData(partitionId).setLag(lagByPartition.get(partitionId).getValue().longValue());
+//                    metaData.getPartitionMetaData(partitionId).setLag(avgLag.longValue());
                 }
 
                 Map<Integer, DoubleMetric> latency = latencyByPartition(cg);
@@ -190,10 +190,10 @@ public class PrometheusMetricCollector {
                     metaData.getPartitionMetaData(partitionId).setLatency(avgLatency);
                 }
 
-                DoubleMetric processingTime = avgProcessingRate(cg);
+                DoubleMetric processingTime = processingRate(cg);
 
                 for (Consumer consumer : metaData.getConsumersMetaData().keySet()) {
-                    metaData.getConsumerMetaData(consumer).setDynamicProcessingCapacity(processingTime.getValue() * 1000); // cause processing time in ms
+                    metaData.getConsumerMetaData(consumer).setDynamicProcessingCapacity(processingTime.getValue() * 1000 / metaData.getConsumersMetaData().size()); // cause processing time in ms
                 }
                 consumerGroupMetaDatas.put(cg, metaData);
             }

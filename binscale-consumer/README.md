@@ -31,8 +31,8 @@ behavior and integrates with Prometheus for monitoring.
 
 ## Usage
 
-Deployed on a Kubernetes cluster.
-Refer to the [deployment GitHub repository](https://github.com/benneuville/binscale-deployment).
+Deployed on a Kubernetes cluster. Refer to
+the [deployment GitHub repository](https://github.com/benneuville/binscale-deployment).
 
 Deployment file template related to the
 consumer [here](https://github.com/benneuville/binscale-deployment/blob/master/experience/templates/latency.yaml.j2).
@@ -58,8 +58,8 @@ Some designs have been implemented to simplify the integration of components or 
 In case of adding new processing event methods or distribution strategies, an abstraction have been introduced to
 simplify theirs integrations.\
 Some existing strategies have been implemented has named at `BalancedProcessStrategy`*(distribute events equally between
-next topics)*, `DuplicateProcessStrategy`*(distribute each event in all next topics)* and `CustomProcessStrategy`*(
-distribution defined by the `DistributionConfig`)*.
+next topics)*, `DuplicateDistributionStrategy`*(distribute each event in all next topics)* and
+`CustomDistributionStrategy`*(distribution defined by the `DistributionConfig`)*.
 
 ![consumer_process_class_diagram.png](assets%2Fconsumer_process_class_diagram.png)\
 *ProcessingStrategy Integration and the abstract method `process()`*

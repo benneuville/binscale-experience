@@ -2,10 +2,10 @@ package fr.unice.scale.latencyaware.consumer.metrics;
 
 import fr.unice.scale.latencyaware.common.entity.EventCustomer;
 import fr.unice.scale.latencyaware.common.prometheus.PrometheusUtils;
+import fr.unice.scale.latencyaware.consumer.entity.TimedConsumerRecord;
 import io.micrometer.core.instrument.DistributionSummary;
 import io.micrometer.core.instrument.Gauge;
 import io.micrometer.core.instrument.Meter;
-import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.apache.kafka.common.header.Header;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -64,15 +64,16 @@ public class MetricsCollector {
         return timeMeasure;
     }
 
-    public void collect(ConsumerRecord<String, EventCustomer> record, double processTime) {
-
+    public void collectLatencyTime(TimedConsumerRecord<String, EventCustomer> tcr) {
         long currentTimeMillis = System.currentTimeMillis();
         Date currentDate = new Date(currentTimeMillis);
 
-        Timestamp timestamp = new Timestamp(record.timestamp());
+        Timestamp timestamp = new Timestamp(tcr.timestamp());
         Date insertionDate = new Date(timestamp.getTime());
 
-        Header groupIdHeader = record.headers().lastHeader(HEADER_GROUP_ID_KEY);
+        double processTime = System.currentTimeMillis() - insertionDate.getTime();
+
+        Header groupIdHeader = tcr.headers().lastHeader(HEADER_GROUP_ID_KEY);
         String groupId = EXTERNAL_GROUP_NAME;
         if (groupIdHeader != null) {
             groupId = new String(groupIdHeader.value());
@@ -80,18 +81,32 @@ public class MetricsCollector {
 
         // export data in logs for Filebeat
         logger.info("{} latency is {}, insertion time is {}, processing time is {}, event come from partition {} and position {} time for process {} and it is from node {} ",
-                record.key(),
-                currentTimeMillis - record.timestamp(),
+                tcr.key(),
+                currentTimeMillis - tcr.timestamp(),
                 DATE_FORMAT.format(insertionDate),
                 DATE_FORMAT.format(currentDate),
-                record.partition(),
-                record.offset(),
+                tcr.partition(),
+                tcr.offset(),
                 processTime,
                 groupId);
 
-        getLatencyTimeMeasureByPartition(record.partition())
-                .setDuration(System.currentTimeMillis() - record.timestamp());
-        processingTimeSummary.withTags(TAG_KAFKA_PARTITION, String.valueOf(record.partition()), TAG_PROVIDER_GROUP_ID, groupId).record(processTime);
+        getLatencyTimeMeasureByPartition(tcr.partition())
+                .setDuration(System.currentTimeMillis() - tcr.timestamp());
+    }
+
+    public void collectProcessingTime(TimedConsumerRecord<String, EventCustomer> tcr) {
+        Header groupIdHeader = tcr.headers().lastHeader(HEADER_GROUP_ID_KEY);
+        String groupId = EXTERNAL_GROUP_NAME;
+        if (groupIdHeader != null) {
+            groupId = new String(groupIdHeader.value());
+        }
+        processingTimeSummary.withTags(TAG_KAFKA_PARTITION, String.valueOf(tcr.partition()), TAG_PROVIDER_GROUP_ID, groupId).record(System.currentTimeMillis() - tcr.getTimestamp().getTime());
+
+    }
+
+    public void collect(TimedConsumerRecord<String, EventCustomer> tcr) {
+        collectLatencyTime(tcr);
+        collectProcessingTime(tcr);
     }
 
     public void resetLatency() {

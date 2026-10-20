@@ -27,6 +27,8 @@ public final class Variables extends CommonVariables {
     public static final String BOOTSTRAP_SERVERS = EnvUtils.envString("BOOTSTRAP_SERVERS");
     @EnvVar(description = "Delay between two messages in milliseconds. Example : 1000")
     public static final Integer DELAY_MS = EnvUtils.envInt("DELAY_MS");
+    @EnvVar(description = "Number of mini-batches sent in each workload interval", defaultValue = "2")
+    public static final int MINI_BATCH_COUNT = EnvUtils.envOrDefault("MINI_BATCH_COUNT", 2);
     @EnvVar(description = "Number of messages to send. Example : 10")
     public static final Long MESSAGES_COUNT = EnvUtils.envOrDefault("MESSAGE_COUNT", 10L);
     @EnvVar(description = "Message content. Example : 'Hello World !'")
@@ -37,7 +39,7 @@ public final class Variables extends CommonVariables {
     public static final String HEADERS = EnvUtils.envOrDefault("HEADERS", "");
     @EnvVar(description = "Additional producer configuration in the form 'key1=value1,key2=value2'", defaultValue = "\"\"")
     public static final String ADDITIONAL_CONFIG = EnvUtils.envOrDefault("ADDITIONAL_CONFIG", "");
-    @EnvVar(description = "Workload mapping strategy. Example : 'constant'", defaultValue = "\"constant\"")
+    @EnvVar(description = "Workload mapping strategy. Example : 'biased'. DEFAULT VALUE IS DEPRECIATED", defaultValue = "\"constant\"")
     public static final WorkloadMapping WORKLOAD = EnvUtils.envOrDefault("WORKLOAD", WorkloadMapping.defaultWorkload, WorkloadMapping::getByName);
     @EnvVar(description = "Server port for the health check endpoint")
     public static final Integer SERVER_PORT = EnvUtils.envOrDefault("SERVER_PORT", 5002);

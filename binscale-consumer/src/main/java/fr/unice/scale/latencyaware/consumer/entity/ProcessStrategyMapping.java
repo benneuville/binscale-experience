@@ -1,29 +1,26 @@
 package fr.unice.scale.latencyaware.consumer.entity;
 
 import fr.unice.scale.latencyaware.common.error.exception.NotFoundException;
-import fr.unice.scale.latencyaware.consumer.processing.strategy.BalanceProcessStrategy;
-import fr.unice.scale.latencyaware.consumer.processing.strategy.CustomProcessStrategy;
-import fr.unice.scale.latencyaware.consumer.processing.strategy.DuplicateProcessStrategy;
-import fr.unice.scale.latencyaware.consumer.processing.strategy.ProcessStrategy;
+import fr.unice.scale.latencyaware.consumer.distributer.strategy.BalanceProcessStrategy;
+import fr.unice.scale.latencyaware.consumer.distributer.strategy.CustomDistributionStrategy;
+import fr.unice.scale.latencyaware.consumer.distributer.strategy.DistributionStrategy;
+import fr.unice.scale.latencyaware.consumer.distributer.strategy.DuplicateDistributionStrategy;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.util.Arrays;
 
-import static fr.unice.scale.latencyaware.consumer.constant.Variables.SCALE;
-import static fr.unice.scale.latencyaware.consumer.constant.Variables.SHAPE;
-
 public enum ProcessStrategyMapping {
     BALANCED("balanced", new BalanceProcessStrategy()),
-    DUPLICATED("duplicated", new DuplicateProcessStrategy()),
-    CUSTOM("custom", new CustomProcessStrategy());
+    DUPLICATED("duplicated", new DuplicateDistributionStrategy()),
+    CUSTOM("custom", new CustomDistributionStrategy());
 
     public final static ProcessStrategyMapping defaultStrategy = BALANCED;
     private final Logger logger = LoggerFactory.getLogger(ProcessStrategyMapping.class);
     private final String name;
-    private final ProcessStrategy strategyInstance;
+    private final DistributionStrategy strategyInstance;
 
-    private ProcessStrategyMapping(String strategyName, ProcessStrategy strategyInstance) {
+    private ProcessStrategyMapping(String strategyName, DistributionStrategy strategyInstance) {
         this.name = strategyName;
         this.strategyInstance = strategyInstance;
     }
@@ -36,7 +33,7 @@ public enum ProcessStrategyMapping {
         return name;
     }
 
-    public ProcessStrategy getStrategyInstance() {
+    public DistributionStrategy getStrategyInstance() {
         return strategyInstance;
     }
 }

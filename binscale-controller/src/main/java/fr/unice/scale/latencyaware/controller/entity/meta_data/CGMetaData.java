@@ -91,7 +91,7 @@ public class CGMetaData {
     public double getAvgMaxPropagatedLag() {
         return this.propagatedMetaData.values().stream().max(Comparator.comparingDouble(PropagatedMetaData::getLag)).orElse(DEFAULT_PROPAGATED_MD).getLag() / this.partitionsMetaData.size();
     }
-    
+
     public void setPropagatedLag(ConsumerGroup cg, double lag) {
         this.propagatedMetaData.put(cg, new PropagatedMetaData(cg, this.propagatedMetaData.getOrDefault(cg, DEFAULT_PROPAGATED_MD).getArrivalRate(), lag));
     }
@@ -164,9 +164,9 @@ public class CGMetaData {
 //
 //        }
 //        return processingCapacity / this.consumerGroup.getAssignment().size();
-        double totalProcessingRate = this.partitionsMetaData.values().stream().map(PartitionMetaData::getProcessingRate).filter(d -> d > 0).reduce(0.0, Double::sum);
+        double totalProcessingRate = this.consumersMetaData.values().stream().map(ConsumerMetaData::getDynamicProcessingCapacity).filter(d -> d > 0).reduce(0.0, Double::sum);
         if (totalProcessingRate > 0)
-            this.consumerGroup.setProcessingRateFallBack(1000 / (totalProcessingRate / this.partitionsMetaData.values().stream().map(PartitionMetaData::getProcessingRate).filter(d -> d > 0).count()));
+            this.consumerGroup.setProcessingRateFallBack(totalProcessingRate);
         return this.consumerGroup.getProcessingRateFallBack();
     }
 

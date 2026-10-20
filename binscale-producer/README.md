@@ -1,9 +1,8 @@
 # Producer
 
 The `binscale-producer` project is a Java-based application designed to handle workload management and message
-production. It
-leverages gRPC for communication and includes configurable workload strategies to simulate different production
-scenarios.
+production. It leverages gRPC for communication and includes configurable workload strategies to simulate different
+production scenarios.
 
 ## Features
 
@@ -31,8 +30,8 @@ scenarios.
 
 ## Usage
 
-Deployed on a Kubernetes cluster.
-Refer to the [deployment Github repository](https://github.com/benneuville/binscale-deployment).
+Deployed on a Kubernetes cluster. Refer to
+the [deployment Github repository](https://github.com/benneuville/binscale-deployment).
 
 Deployment file related to the
 producer [here](https://github.com/benneuville/binscale-deployment/blob/master/experience/templates/workload.yaml).
@@ -46,7 +45,7 @@ strategy :
 
 - `Biased` : The workload is distributed based on defined weights for each partition. *(refer to `PARTITION_WEIGHTS`
   environment variable)*
-- `Constant` : The workload is evenly distributed across all partitions.
+- **DEPRECIATED** `Constant` : The workload is evenly distributed across all partitions.
 - `Non-Uniform` : The workload follows a non-uniform distribution pattern. Same as `Biased`.
 - `Stream` : Events are spaced evenly across each `DELAY_MS` window, while retaining the configured partition weights.
 
@@ -78,11 +77,12 @@ processing phase.
 | `INPUT_WORKLOAD` | Input workload file name. Example : 'defaultArrivalRatesm.csv' | "defaultArrivalRatesm.csv" |
 | `BOOTSTRAP_SERVERS` | Bootstrap servers, Example : 'localhost:9092' | *(undefined)* |
 | `DELAY_MS` | Delay between two messages in milliseconds. Example : 1000 | *(undefined)* |
+| `MINI_BATCH_COUNT` | Number of mini-batches sent in each workload interval | 2 |
 | `MESSAGES_COUNT` | Number of messages to send. Example : 10 | 10L |
 | `MESSAGE` | Message content. Example : 'Hello World !' | "Hello World !" |
 | `PRODUCER_ACKS` | Producer acks config. Example : '0', '1' or 'all' | "0" |
 | `HEADERS` | Headers to add to each message, comma separated. Example : 'header1:value1,header2:value2' | "" |
 | `ADDITIONAL_CONFIG` | Additional producer configuration in the form 'key1=value1,key2=value2' | "" |
-| `WORKLOAD` | Workload mapping strategy. Example : 'constant' | "constant" |
+| `WORKLOAD` | Workload mapping strategy. Example : 'biased'. DEFAULT VALUE IS DEPRECIATED | "constant" |
 | `SERVER_PORT` | Server port for the health check endpoint | 5002 |
 
