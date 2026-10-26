@@ -18,7 +18,17 @@ public class BalanceProcessStrategy extends DistributionStrategy {
     }
 
     @Override
-    public Map<TimedConsumerRecord<String, EventCustomer>, List<ProducerTopicDistribution>> distributeEvents(DistributionConfig config, TimedConsumerRecords<String, EventCustomer> events) {
+    public List<ProducerTopicDistribution> distributeFromConfig(DistributionConfig config, TimedConsumerRecord<String, EventCustomer> event) {
+        if (!config.getOutput().isEmpty()) {
+            currentTopicDistributionPosition = (currentTopicDistributionPosition + 1) % config.getOutput().size();
+            return List.of(config.getOutput().get(currentTopicDistributionPosition));
+        }
+        return List.of();
+    }
+
+    @Deprecated
+    @Override
+    public Map<TimedConsumerRecord<String, EventCustomer>, List<ProducerTopicDistribution>> distributeBatchFromConfig(DistributionConfig config, TimedConsumerRecords<String, EventCustomer> events) {
         Map<TimedConsumerRecord<String, EventCustomer>, List<ProducerTopicDistribution>> distributedEvents = new HashMap<>();
 
         for (TimedConsumerRecord<String, EventCustomer> eventCustomer : events) {

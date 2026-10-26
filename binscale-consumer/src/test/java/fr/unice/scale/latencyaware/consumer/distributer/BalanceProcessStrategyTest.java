@@ -52,7 +52,7 @@ public class BalanceProcessStrategyTest {
     @SetEnvironmentVariable(key = "BOOTSTRAP_SERVERS", value = "localhost:9092")
     @SetEnvironmentVariable(key = "WSLA", value = "500")
     public void testStrategy() {
-        Map<TimedConsumerRecord<String, EventCustomer>, List<ProducerTopicDistribution>> eventsDistributed = balanceProcessStrategy.distributeFromConfig(distributionConfig, consumerRecords);
+        Map<TimedConsumerRecord<String, EventCustomer>, List<ProducerTopicDistribution>> eventsDistributed = balanceProcessStrategy.distributeBatchFromConfig(distributionConfig, consumerRecords);
         assertEquals(0, eventsDistributed.size());
     }
 

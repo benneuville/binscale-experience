@@ -10,6 +10,7 @@ public class MetricUtils {
         public static final String EVENTS_PUBLISHED_PREFIX = "events_published_";
         public static final String LATENCY_GAUGE = "latency_gauge";
         public static final String EVENTS_PROCESSING_TIME = "events_processing_time";
+        public static final String EMISSION_TIME = "emission_time";
         public static final String TAG_TOPIC = "topic";
         public static final String TAG_GROUP_ID = "group_id";
         public static final String KAFKA_CONSUMER_GROUP_LAG = "kafka_consumergroup_lag";

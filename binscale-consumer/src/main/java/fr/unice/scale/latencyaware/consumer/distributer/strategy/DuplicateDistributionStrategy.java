@@ -15,7 +15,13 @@ public class DuplicateDistributionStrategy extends DistributionStrategy {
     }
 
     @Override
-    public Map<TimedConsumerRecord<String, EventCustomer>, List<ProducerTopicDistribution>> distributeEvents(DistributionConfig config, TimedConsumerRecords<String, EventCustomer> events) {
+    public List<ProducerTopicDistribution> distributeFromConfig(DistributionConfig config, TimedConsumerRecord<String, EventCustomer> event) {
+        return config.getOutput();
+    }
+
+    @Deprecated
+    @Override
+    public Map<TimedConsumerRecord<String, EventCustomer>, List<ProducerTopicDistribution>> distributeBatchFromConfig(DistributionConfig config, TimedConsumerRecords<String, EventCustomer> events) {
         Map<TimedConsumerRecord<String, EventCustomer>, List<ProducerTopicDistribution>> distributedEvents = new HashMap<>();
         for (TimedConsumerRecord<String, EventCustomer> event : events) {
             distributedEvents.put(event, config.getOutput());

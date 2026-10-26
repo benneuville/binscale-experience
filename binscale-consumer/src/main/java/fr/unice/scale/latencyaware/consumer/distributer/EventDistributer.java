@@ -22,10 +22,15 @@ public class EventDistributer {
         this.config = config;
     }
 
-    public Map<TimedConsumerRecord<String, EventCustomer>, List<ProducerTopicDistribution>> distribute(TimedConsumerRecords<String, EventCustomer> events) {
+    public List<ProducerTopicDistribution> distribute(TimedConsumerRecord<String, EventCustomer> event) {
+        return distributionStrategy.distributeFromConfig(config, event);
+    }
+
+    @Deprecated
+    public Map<TimedConsumerRecord<String, EventCustomer>, List<ProducerTopicDistribution>> distributeBatch(TimedConsumerRecords<String, EventCustomer> events) {
         log.info("Processing {} events using strategy {}",
                 events.size(),
                 distributionStrategy.getClass().getSimpleName());
-        return distributionStrategy.distributeFromConfig(config, events);
+        return distributionStrategy.distributeBatchFromConfig(config, events);
     }
 }

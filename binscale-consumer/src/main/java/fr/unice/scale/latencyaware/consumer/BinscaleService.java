@@ -6,9 +6,9 @@ import fr.unice.scale.latencyaware.consumer.config.BinscaleConsumerConfig;
 import fr.unice.scale.latencyaware.consumer.config.DistributionConfigBuilder;
 import fr.unice.scale.latencyaware.consumer.emission.EventEmission;
 import fr.unice.scale.latencyaware.consumer.entity.DistributionConfig;
-import fr.unice.scale.latencyaware.consumer.entity.TimedConsumerRecords;
 import fr.unice.scale.latencyaware.consumer.ingestion.EventIngestion;
 import fr.unice.scale.latencyaware.consumer.metrics.MetricsCollector;
+import org.apache.kafka.clients.consumer.ConsumerRecords;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -64,7 +64,7 @@ public class BinscaleService implements Runnable {
 
         try {
             while (running) {
-                TimedConsumerRecords<String, EventCustomer> events = new TimedConsumerRecords<>(consumer.poll(Duration.ofMillis(TIME_TO_COMMIT.longValue())));
+                ConsumerRecords<String, EventCustomer> events = consumer.poll(Duration.ofMillis(TIME_TO_COMMIT.longValue()));
                 if (!events.isEmpty()) {
                     events.forEach(e -> {
                         if (e.headers().lastHeader(HEADER_GROUP_ID_KEY) == null)

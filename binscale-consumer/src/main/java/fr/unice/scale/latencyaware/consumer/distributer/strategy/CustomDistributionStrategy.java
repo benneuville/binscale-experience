@@ -12,14 +12,35 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import static fr.unice.scale.latencyaware.consumer.constant.Variables.CONSUMPTION_RATE;
+
 public class CustomDistributionStrategy extends DistributionStrategy {
+    private long distributedEventCount;
 
     public CustomDistributionStrategy() {
         super();
     }
 
     @Override
-    public Map<TimedConsumerRecord<String, EventCustomer>, List<ProducerTopicDistribution>> distributeEvents(DistributionConfig config, TimedConsumerRecords<String, EventCustomer> events) {
+    public List<ProducerTopicDistribution> distributeFromConfig(DistributionConfig config, TimedConsumerRecord<String, EventCustomer> event) {
+        List<ProducerTopicDistribution> distributedTopics = new ArrayList<>();
+
+        for (ProducerTopicDistribution topic : config.getOutput()) {
+            long previousTopicCount = Math.round(distributedEventCount * (double) topic.getRatio());
+            long currentTopicCount = Math.round((distributedEventCount + 1) * (double) topic.getRatio());
+
+            for (long i = previousTopicCount; i < currentTopicCount; i++) {
+                distributedTopics.add(topic);
+            }
+        }
+
+        distributedEventCount = (distributedEventCount + 1) % CONSUMPTION_RATE;
+        return distributedTopics;
+    }
+
+    @Deprecated
+    @Override
+    public Map<TimedConsumerRecord<String, EventCustomer>, List<ProducerTopicDistribution>> distributeBatchFromConfig(DistributionConfig config, TimedConsumerRecords<String, EventCustomer> events) {
         Map<TimedConsumerRecord<String, EventCustomer>, List<ProducerTopicDistribution>> distributedEvents = new HashMap<>();
         List<TimedConsumerRecord<String, EventCustomer>> eventList = new ArrayList<>();
 

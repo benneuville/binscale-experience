@@ -28,12 +28,17 @@ public class MetricsCollector {
      * This MeterProvider(DistributionSummary) give for each partition of a topic, the sum of processingTime/ the number (count) of processed events
      */
     public static Meter.MeterProvider<DistributionSummary> processingTimeSummary;
+    public static Meter.MeterProvider<DistributionSummary> emissionTimeSummary;
     private static MetricsCollector INSTANCE;
 
     protected MetricsCollector() {
         latencygaugemeasure = new HashMap<>();
 
         processingTimeSummary = DistributionSummary.builder(EVENTS_PROCESSING_TIME)
+                .tag(MetricVariables.TAG_TOPIC, TOPIC)
+                .tag(MetricVariables.TAG_GROUP_ID, GROUP_ID)
+                .withRegistry(PrometheusUtils.prometheusRegistry);
+        emissionTimeSummary = DistributionSummary.builder(EMISSION_TIME)
                 .tag(MetricVariables.TAG_TOPIC, TOPIC)
                 .tag(MetricVariables.TAG_GROUP_ID, GROUP_ID)
                 .withRegistry(PrometheusUtils.prometheusRegistry);
@@ -102,6 +107,11 @@ public class MetricsCollector {
         }
         processingTimeSummary.withTags(TAG_KAFKA_PARTITION, String.valueOf(tcr.partition()), TAG_PROVIDER_GROUP_ID, groupId).record(System.currentTimeMillis() - tcr.getTimestamp().getTime());
 
+    }
+
+    public void collectEmissionTime(int partition, double emissionTimeMillis) {
+        emissionTimeSummary.withTag(TAG_KAFKA_PARTITION, String.valueOf(partition))
+                .record(emissionTimeMillis);
     }
 
     public void collect(TimedConsumerRecord<String, EventCustomer> tcr) {

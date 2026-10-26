@@ -193,7 +193,7 @@ public class PrometheusMetricCollector {
                 DoubleMetric processingTime = processingRate(cg);
 
                 for (Consumer consumer : metaData.getConsumersMetaData().keySet()) {
-                    metaData.getConsumerMetaData(consumer).setDynamicProcessingCapacity(processingTime.getValue() * 1000 / metaData.getConsumersMetaData().size()); // cause processing time in ms
+                    metaData.getConsumerMetaData(consumer).setDynamicProcessingCapacity(processingTime.getValue() * 1000); // cause processing time in ms
                 }
                 consumerGroupMetaDatas.put(cg, metaData);
             }

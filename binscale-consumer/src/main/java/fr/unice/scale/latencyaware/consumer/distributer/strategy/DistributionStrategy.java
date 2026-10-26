@@ -18,11 +18,8 @@ public abstract class DistributionStrategy {
     public DistributionStrategy() {
     }
 
-    public Map<TimedConsumerRecord<String, EventCustomer>, List<ProducerTopicDistribution>> distributeFromConfig(DistributionConfig config, TimedConsumerRecords<String, EventCustomer> events) {
-        Map<TimedConsumerRecord<String, EventCustomer>, List<ProducerTopicDistribution>> res = distributeEvents(config, events);
-//        this.logger.info(res.toString());
-        return res;
-    }
+    public abstract List<ProducerTopicDistribution> distributeFromConfig(DistributionConfig config, TimedConsumerRecord<String, EventCustomer> event);
 
-    public abstract Map<TimedConsumerRecord<String, EventCustomer>, List<ProducerTopicDistribution>> distributeEvents(DistributionConfig config, TimedConsumerRecords<String, EventCustomer> events);
+    @Deprecated
+    public abstract Map<TimedConsumerRecord<String, EventCustomer>, List<ProducerTopicDistribution>> distributeBatchFromConfig(DistributionConfig config, TimedConsumerRecords<String, EventCustomer> events);
 }

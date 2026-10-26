@@ -164,9 +164,9 @@ public class CGMetaData {
 //
 //        }
 //        return processingCapacity / this.consumerGroup.getAssignment().size();
-        double totalProcessingRate = this.consumersMetaData.values().stream().map(ConsumerMetaData::getDynamicProcessingCapacity).filter(d -> d > 0).reduce(0.0, Double::sum);
-        if (totalProcessingRate > 0)
-            this.consumerGroup.setProcessingRateFallBack(totalProcessingRate);
+        double avgProcessingRate = this.consumersMetaData.values().stream().map(ConsumerMetaData::getDynamicProcessingCapacity).filter(d -> d > 0).reduce(0.0, Double::sum) / this.consumersMetaData.size();
+        if (avgProcessingRate > 0)
+            this.consumerGroup.setProcessingRateFallBack(avgProcessingRate);
         return this.consumerGroup.getProcessingRateFallBack();
     }
 

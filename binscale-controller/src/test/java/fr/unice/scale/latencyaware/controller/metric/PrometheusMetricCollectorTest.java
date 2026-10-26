@@ -13,6 +13,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import static fr.unice.scale.latencyaware.common.utils.MetricUtils.MetricVariables.EVENTS_PROCESSING_TIME;
 import static fr.unice.scale.latencyaware.common.utils.MetricUtils.MetricVariables.TAG_KAFKA_TOPIC;
+import static fr.unice.scale.latencyaware.controller.constant.Variables.getTimeRange;
 
 @ExtendWith(MockitoExtension.class)
 public class PrometheusMetricCollectorTest {
@@ -35,7 +36,7 @@ public class PrometheusMetricCollectorTest {
                                                         .metric(EVENTS_PROCESSING_TIME)
                                                         .suffix(DistributionSummarySuffix.COUNT).build())
                                                 .addTag(TAG_KAFKA_TOPIC, "topic")
-                                                .timeWindow("5s")
+                                                .timeWindow(getTimeRange())
                                         ).build()
                                 ).build()
                                 + "/" +
@@ -46,7 +47,7 @@ public class PrometheusMetricCollectorTest {
                                                                 .metric(EVENTS_PROCESSING_TIME)
                                                                 .suffix(DistributionSummarySuffix.SUM).build())
                                                         .addTag(TAG_KAFKA_TOPIC, "topic")
-                                                        .timeWindow("5s")
+                                                        .timeWindow(getTimeRange())
                                                 ).build()
                                         ).build()
                 );

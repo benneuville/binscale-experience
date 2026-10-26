@@ -7,9 +7,10 @@ import fr.unice.scale.latencyaware.consumer.distributer.strategy.DistributionStr
 import fr.unice.scale.latencyaware.consumer.entity.DistributionConfig;
 import fr.unice.scale.latencyaware.consumer.entity.ProducerTopicDistribution;
 import fr.unice.scale.latencyaware.consumer.entity.TimedConsumerRecord;
-import fr.unice.scale.latencyaware.consumer.entity.TimedConsumerRecords;
 import fr.unice.scale.latencyaware.consumer.metrics.MetricsCollector;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
+import org.apache.kafka.clients.consumer.ConsumerRecords;
+import org.apache.kafka.clients.producer.Callback;
 import org.apache.kafka.clients.producer.KafkaProducer;
 import org.apache.kafka.clients.producer.ProducerRecord;
 import org.slf4j.Logger;
@@ -18,6 +19,8 @@ import org.slf4j.LoggerFactory;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import static fr.unice.scale.latencyaware.common.constant.CommonVariables.*;
 import static fr.unice.scale.latencyaware.consumer.constant.Variables.CONSUMPTION_RATE;
@@ -42,17 +45,36 @@ public class EventEmission {
         logger.info("Initialized EventEmission with {} producers", this.producers.size());
     }
 
-    public void process(TimedConsumerRecords<String, EventCustomer> events) {
-        Map<TimedConsumerRecord<String, EventCustomer>, List<ProducerTopicDistribution>> distributionMap = eventDistributer.distribute(events);
-        for (Map.Entry<TimedConsumerRecord<String, EventCustomer>, List<ProducerTopicDistribution>> entry : distributionMap.entrySet()) {
-            process(entry.getKey(), entry.getValue());
+    public void process(ConsumerRecords<String, EventCustomer> events) {
+        for (ConsumerRecord<String, EventCustomer> record : events) {
+            TimedConsumerRecord<String, EventCustomer> timedRecord = new TimedConsumerRecord<>(record);
+            List<ProducerTopicDistribution> targetTopics = eventDistributer.distribute(timedRecord);
+            process(timedRecord, targetTopics);
         }
     }
 
     public void process(TimedConsumerRecord<String, EventCustomer> event, List<ProducerTopicDistribution> targetTopics) {
         processEvent(event);
-        for (ProducerTopicDistribution topic : targetTopics) {
-            publish(topic, event);
+        long emissionStartNanos = System.nanoTime();
+        if (!targetTopics.isEmpty()) {
+            AtomicInteger callbacksRemaining = new AtomicInteger(targetTopics.size());
+            AtomicBoolean allSucceeded = new AtomicBoolean(true);
+
+            for (ProducerTopicDistribution topic : targetTopics) {
+                publish(topic, event, (metadata, exception) -> {
+                    if (exception != null) {
+                        allSucceeded.set(false);
+                        logger.error("Failed to publish event {} to topic {}", event.key(), topic.getName(), exception);
+                    }
+
+                    if (callbacksRemaining.decrementAndGet() == 0 && allSucceeded.get()) {
+                        double emissionTimeMillis =
+                                (System.nanoTime() - emissionStartNanos) / 1_000_000.0;
+                        MetricsCollector.getInstance()
+                                .collectEmissionTime(event.partition(), emissionTimeMillis);
+                    }
+                });
+            }
         }
         MetricsCollector.getInstance().collect(event);
     }
@@ -69,7 +91,11 @@ public class EventEmission {
     }
 
     public void publish(ProducerTopicDistribution topic, TimedConsumerRecord<String, EventCustomer> tcr) {
-        if (producers.isEmpty()) return;
+        publish(topic, tcr, null);
+    }
+
+    private boolean publish(ProducerTopicDistribution topic, TimedConsumerRecord<String, EventCustomer> tcr, Callback callback) {
+        if (producers.isEmpty()) return false;
         KafkaProducer<String, EventCustomer> producer = producers.get(topic);
         ProducerRecord<String, EventCustomer> record = new ProducerRecord<>(
                 topic.getName(),
@@ -80,14 +106,12 @@ public class EventEmission {
         record.headers().add(HEADER_GROUP_ID_KEY, GROUP_ID.getBytes());
         record.headers().add(tcr.headers().lastHeader(HEADER_EVENT_ID));
 
-        producer.send(record);
-//        producer.send(record, (metadata, exception) -> {
-//            if (exception != null) {
-//                MetricsCollector.getInstance().collect(tcr);
-//            } else {
-//                logger.debug("Record sent to topic {} partition {} offset {}", metadata.topic(), metadata.partition(), metadata.offset());
-//            }
-//        });
+        if (callback == null) {
+            producer.send(record);
+        } else {
+            producer.send(record, callback);
+        }
+        return true;
     }
 
     public void close() {

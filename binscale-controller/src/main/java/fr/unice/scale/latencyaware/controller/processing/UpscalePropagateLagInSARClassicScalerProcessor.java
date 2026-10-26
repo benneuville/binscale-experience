@@ -8,6 +8,7 @@ import fr.unice.scale.latencyaware.controller.entity.graph.Graph;
 import fr.unice.scale.latencyaware.controller.entity.graph.Vertex;
 import fr.unice.scale.latencyaware.controller.entity.meta_data.CGMetaData;
 import fr.unice.scale.latencyaware.controller.entity.meta_data.PartitionMetaData;
+import fr.unice.scale.latencyaware.controller.entity.meta_data.PropagatedMetaData;
 
 import java.util.Map;
 
@@ -24,25 +25,23 @@ public class UpscalePropagateLagInSARClassicScalerProcessor extends SeparateArri
     @Override
     protected void recomputeAfterScaleDecision(Graph<ConsumerGroup> graph, Map<ConsumerGroup, CGMetaData> cgdatas, CGMetaData sourceMetaDataNode, ScaleDecision targetDecision) {
         if (targetDecision.getAction().equals(Action.UP)) {
-            recursivePropagateLag(graph, cgdatas, sourceMetaDataNode, sourceMetaDataNode, sourceMetaDataNode.getLag());
+            propagateLag(graph, cgdatas, sourceMetaDataNode, sourceMetaDataNode.getLag());
         }
     }
 
-    private void propagateLag(Graph<ConsumerGroup> graph, Map<ConsumerGroup, CGMetaData> cgdatas, CGMetaData sourceMetaDataNode, CGMetaData currentMetaDataNode, double lag) {
-        recursivePropagateLag(graph, cgdatas, sourceMetaDataNode, currentMetaDataNode, lag);
-    }
-
-    private void recursivePropagateLag(Graph<ConsumerGroup> graph, Map<ConsumerGroup, CGMetaData> cgdatas, CGMetaData sourceMetaDataNode, CGMetaData currentMetaDataNode, double lag) {
-        for (Vertex<ConsumerGroup> child : graph.getChildVertices(currentMetaDataNode.getConsumerGroup().getConsumerName())) {
+    private void propagateLag(Graph<ConsumerGroup> graph, Map<ConsumerGroup, CGMetaData> cgdatas, CGMetaData sourceMetaDataNode, double lag) {
+        for (Vertex<ConsumerGroup> child : graph.getChildVertices(sourceMetaDataNode.getConsumerGroup().getConsumerName())) {
             CGMetaData childData = cgdatas.get(child.getGroup());
             BranchingFactor<ConsumerGroup> bf = graph.getBranchingFactor(
-                            graph.getVertex(currentMetaDataNode.getConsumerGroup().getGroupName()), child)
+                            graph.getVertex(sourceMetaDataNode.getConsumerGroup().getGroupName()), child)
                     .orElse(new BranchingFactor<>(null, 0.));
-            logger.info("Propagating lag from {} to {} with branching factor {}", currentMetaDataNode.getConsumerGroup().getConsumerName(), child.getGroup().getConsumerName(), bf.getFactor());
             double propagatedLag = lag * bf.getFactor();
 
             childData.setPropagatedLag(sourceMetaDataNode.getConsumerGroup(), propagatedLag);
-            propagateLag(graph, cgdatas, sourceMetaDataNode, childData, propagatedLag);
+            for (Map.Entry<ConsumerGroup, PropagatedMetaData> entry : sourceMetaDataNode.getPropagatedMetaData().entrySet()) {
+                if (entry.getValue().getLag() > 0)
+                    childData.setPropagatedLag(entry.getKey(), entry.getValue().getLag() * bf.getFactor());
+            }
         }
     }
 
