@@ -14,6 +14,7 @@ import java.util.stream.Collectors;
 public class Graph<T extends NamedEntity> {
 
     private Logger log = LoggerFactory.getLogger(Graph.class);
+    private double wsla;
     private Map<String, Vertex<T>> vertices = new HashMap<>();
     private Map<Vertex<T>, Set<BranchingFactor<T>>> childMap = new HashMap<>();
 
@@ -22,6 +23,14 @@ public class Graph<T extends NamedEntity> {
     private List<Vertex<T>> topologicalOrderList = null;
 
     public Graph() {
+    }
+
+    public double getWsla() {
+        return wsla;
+    }
+
+    public void setWsla(double wsla) {
+        this.wsla = wsla;
     }
 
     public void addVertex(String name, T group) {
@@ -127,7 +136,7 @@ public class Graph<T extends NamedEntity> {
     }
 
     public List<Vertex<T>> getVertices() {
-        return vertices.values().stream().collect(Collectors.toList());
+        return new ArrayList<>(vertices.values());
     }
 
     public List<Vertex<T>> topologicalSort() {
@@ -171,4 +180,3 @@ public class Graph<T extends NamedEntity> {
         return result;
     }
 }
-

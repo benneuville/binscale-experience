@@ -56,11 +56,12 @@ In it running sequence, the controller is 3 phases built : data collection, deci
 | `FUP` | FUP value for the upscaling threshold | *(undefined)* |
 | `FDOWN` | FDOWN value for the downscaling threshold | *(undefined)* |
 | `BOOTSTRAP_SERVERS` | Bootstrap servers. Example : 'localhost:9092' | *(undefined)* |
-| `TOPICS_CONFIG_PATH` | Path to config file | "/config/controller-config.yaml" |
+| `CONTROLLER_CONFIG_PATH` | Path to config file | "/config/controller-config.yaml" |
 | `REQUEST_TIME_RANGE` | Range time in seconds for the metrics calculation | 2 |
 | `REQUEST_TIME_UNIT` | Range time in seconds for the metrics calculation | "s" |
 | `SCALING_STRATEGY` | Scaling strategy selector between : 'naive' | ScalingStrategyMapping.BINPACK_NAIVE, ScalingStrategyMapping::getByName |
 | `NAMESPACE` | Namespace of the Kubernetes cluster | "default" |
 | `WAITING_INTERVAL` | Waiting interval (in ms) before checking consumers readiness after a scaling operation | 250L |
 | `TIME_TO_START_CONSUMER` | Waiting interval (in seconds) before starting the consumer after a scaling operation | 1.0 |
+| `WSLA_MODE` |  | WslaModeMapper.LOCAL, WslaModeMapper::getByName |
 

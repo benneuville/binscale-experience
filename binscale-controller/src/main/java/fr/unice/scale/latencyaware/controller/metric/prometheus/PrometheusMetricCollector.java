@@ -17,6 +17,7 @@ import org.slf4j.LoggerFactory;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 import static fr.unice.scale.latencyaware.common.utils.MetricUtils.MetricVariables.*;
@@ -155,6 +156,35 @@ public class PrometheusMetricCollector {
         return clientMetricCollector.query(queryBuilder.build(), DoubleMetric.class);
     }
 
+    public DoubleMetric emissionTime(ConsumerGroup consumerGroup) throws MetricResultEmptyException {
+
+        SimpleQueryBuilder queryBuilder = SimpleQueryBuilder.builder()
+                .query(
+                        SumMetricBuilder.builder()
+                                .metric(RateMetricQueryBuilder.builder()
+                                        .metric(MetricBuilder.builder()
+                                                .name(DistributionSummaryMetricQueryBuilder.builder()
+                                                        .metric(EMISSION_TIME)
+                                                        .suffix(DistributionSummarySuffix.SUM).build())
+                                                .addTag(TAG_KAFKA_TOPIC, consumerGroup.getInputTopic())
+                                                .timeWindow(getTimeRange())
+                                        ).build()
+                                ).build()
+                                + "/" +
+                                SumMetricBuilder.builder()
+                                        .metric(RateMetricQueryBuilder.builder()
+                                                .metric(MetricBuilder.builder()
+                                                        .name(DistributionSummaryMetricQueryBuilder.builder()
+                                                                .metric(EMISSION_TIME)
+                                                                .suffix(DistributionSummarySuffix.COUNT).build())
+                                                        .addTag(TAG_KAFKA_TOPIC, consumerGroup.getInputTopic())
+                                                        .timeWindow(getTimeRange())
+                                                ).build()
+                                        ).build()
+                );
+        return clientMetricCollector.query(queryBuilder.build(), DoubleMetric.class);
+    }
+
     /**
      * For each ConsumerGroup, collects all the partitions(lag, arrival rate) data
      *
@@ -190,12 +220,22 @@ public class PrometheusMetricCollector {
                     metaData.getPartitionMetaData(partitionId).setLatency(avgLatency);
                 }
 
-                DoubleMetric processingTime = processingRate(cg);
+                DoubleMetric processingRate = processingRate(cg);
+                if (Objects.equals(processingRate.getValue(), Double.NaN)) {
+                    throw new MetricResultEmptyException("Processing rate is NaN");
+                }
 
                 for (Consumer consumer : metaData.getConsumersMetaData().keySet()) {
-                    metaData.getConsumerMetaData(consumer).setDynamicProcessingCapacity(processingTime.getValue() * 1000); // cause processing time in ms
+                    metaData.getConsumerMetaData(consumer).setDynamicProcessingCapacity(processingRate.getValue() * 1000); // cause processing time in ms
                 }
                 consumerGroupMetaDatas.put(cg, metaData);
+
+                DoubleMetric emissionTime = emissionTime(cg);
+                if (Objects.equals(emissionTime.getValue(), Double.NaN)) {
+                    throw new MetricResultEmptyException("Emission Time is NaN");
+                }
+
+                metaData.setEmissionTime(emissionTime.getValue() / 1000); // cause emission time in ms
             }
 
 //            log.info("Pulled data from Prometheus : {}", objectWriter.writeValueAsString(consumerGroupMetaDatas.values()));

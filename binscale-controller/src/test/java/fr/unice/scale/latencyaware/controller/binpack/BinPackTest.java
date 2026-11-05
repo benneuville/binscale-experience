@@ -11,8 +11,8 @@ import fr.unice.scale.latencyaware.controller.entity.calculation.PartitionCalcul
 import fr.unice.scale.latencyaware.controller.entity.decision.ScaleDecision;
 import fr.unice.scale.latencyaware.controller.entity.meta_data.CGMetaData;
 import fr.unice.scale.latencyaware.controller.entity.meta_data.PartitionMetaData;
-import fr.unice.scale.latencyaware.controller.processing.ScalerProcessor;
-import fr.unice.scale.latencyaware.controller.processing.SeparateArrivalRateClassicScalerProcessor;
+import fr.unice.scale.latencyaware.controller.scale_processor.ScalerProcessor;
+import fr.unice.scale.latencyaware.controller.scale_processor.SeparateArrivalRateClassicScalerProcessor;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -39,6 +39,7 @@ public class BinPackTest {
 
     @BeforeEach
     @SetEnvironmentVariable(key = "TOPIC", value = "test-topic")
+    @SetEnvironmentVariable(key = "WLSA_MODE", value = "local")
     void setUp() {
 
         Consumer consumer = new Consumer("0");
@@ -59,6 +60,7 @@ public class BinPackTest {
         consumerGroup.setNowLastUpScaleDecision();
 
         cgMetaData = new CGMetaData(consumerGroup, .5, 0);
+        cgMetaData.setEmissionTime(0.001);
 
         consumerGroup.getTopicPartitions().forEach((p) -> {
                     cgMetaData.setPartitionMetaData(p, new PartitionMetaData(p, 0, 0));
@@ -73,6 +75,22 @@ public class BinPackTest {
             pmd.setLag(10);
             pmd.setProcessingCount(200);
             pmd.setProcessingTime(1000);
+        });
+    }
+
+    @Test
+    void testDynamicDrainCapacitiesUseProcessingRateAndTimeBudget() {
+        assertEquals(69.16, cgMetaData.getDynamicMaxDrainCapacity(), 0.0001);
+        assertEquals(29.64, cgMetaData.getDynamicMinDrainCapacity(), 0.0001);
+    }
+
+    @Test
+    void testDrainDemandIncludesArrivalDuringTimeBudget() {
+        partitionCalculations = scaler.computeConsumer(cgMetaData);
+
+        partitionCalculations.values().forEach(calculation -> {
+            assertEquals(14.94, calculation.getIndexedDrainDemandUpScale(), 0.0001);
+            assertEquals(14.94, calculation.getIndexedDrainDemandDownScale(), 0.0001);
         });
     }
 

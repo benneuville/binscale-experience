@@ -11,7 +11,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.junitpioneer.jupiter.SetEnvironmentVariable;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import static fr.unice.scale.latencyaware.common.utils.MetricUtils.MetricVariables.EVENTS_PROCESSING_TIME;
+import static fr.unice.scale.latencyaware.common.utils.MetricUtils.MetricVariables.EMISSION_TIME;
 import static fr.unice.scale.latencyaware.common.utils.MetricUtils.MetricVariables.TAG_KAFKA_TOPIC;
 import static fr.unice.scale.latencyaware.controller.constant.Variables.getTimeRange;
 
@@ -23,8 +23,8 @@ public class PrometheusMetricCollectorTest {
     @SetEnvironmentVariable(key = "DI", value = "5")
     @SetEnvironmentVariable(key = "NUMBER_PARTITIONS", value = "10")
     @SetEnvironmentVariable(key = "REB_TIME", value = "5")
-    @SetEnvironmentVariable(key = "FUP", value = ".2")
-    @SetEnvironmentVariable(key = "FDOWN", value = ".9")
+    @SetEnvironmentVariable(key = "FUP", value = ".9")
+    @SetEnvironmentVariable(key = "FDOWN", value = ".4")
     @SetEnvironmentVariable(key = "BOOTSTRAP_SERVERS", value = "localhost:9092")
     public void buildProcessingPerProviderMetricTest() {
         SimpleQueryBuilder queryBuilder = SimpleQueryBuilder.builder()
@@ -33,8 +33,8 @@ public class PrometheusMetricCollectorTest {
                                 .metric(RateMetricQueryBuilder.builder()
                                         .metric(MetricBuilder.builder()
                                                 .name(DistributionSummaryMetricQueryBuilder.builder()
-                                                        .metric(EVENTS_PROCESSING_TIME)
-                                                        .suffix(DistributionSummarySuffix.COUNT).build())
+                                                        .metric(EMISSION_TIME)
+                                                        .suffix(DistributionSummarySuffix.SUM).build())
                                                 .addTag(TAG_KAFKA_TOPIC, "topic")
                                                 .timeWindow(getTimeRange())
                                         ).build()
@@ -44,8 +44,8 @@ public class PrometheusMetricCollectorTest {
                                         .metric(RateMetricQueryBuilder.builder()
                                                 .metric(MetricBuilder.builder()
                                                         .name(DistributionSummaryMetricQueryBuilder.builder()
-                                                                .metric(EVENTS_PROCESSING_TIME)
-                                                                .suffix(DistributionSummarySuffix.SUM).build())
+                                                                .metric(EMISSION_TIME)
+                                                                .suffix(DistributionSummarySuffix.COUNT).build())
                                                         .addTag(TAG_KAFKA_TOPIC, "topic")
                                                         .timeWindow(getTimeRange())
                                                 ).build()

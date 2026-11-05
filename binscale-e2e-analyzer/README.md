@@ -5,11 +5,16 @@ The `binscale-e2e-analyzer` is a Java-based application built with Spring Boot t
 data in a PostgreSQL database.
 
 ## Features
-- **Consume Mode**: Collects messages from event queues, groups events by specific identifiers, and stores the data in a PostgreSQL database.
+
+- **Consume Mode**: Collects messages from event queues, groups events by specific identifiers, and stores the data in a
+  PostgreSQL database.
 - **Export Mode**: Exports all stored data from the PostgreSQL database into a JSON file and cleans up the database.
-- **Scalable Architecture**: Supports multiple instances in Consume Mode for high scalability and efficient data ingestion.
+- **Scalable Architecture**: Supports multiple instances in Consume Mode for high scalability and efficient data
+  ingestion.
 - **Spring Boot Integration**: Built with Spring Boot for ease of development and deployment.
+
 ## Requirements
+
 - **Java**: Version 17 or higher
 - **Maven**: For dependency management and build
 - **PostgreSQL**: For data storage
@@ -34,6 +39,7 @@ Deployed on a Kubernetes cluster.
 Refer to the [deployment GitHub repository](https://github.com/benneuville/binscale-deployment).
 
 ## Software Architecture
+
 ### Modes of Operation
 
 #### 1. Consume Mode
@@ -54,8 +60,6 @@ In **Export Mode**, a single instance of the service:
 - Cleans up the database tables after exporting the data.
 
 This mode is used for data extraction and cleanup.
-
-
 
 ## Environment Variables
 

@@ -22,16 +22,16 @@ public class BinPack {
     private static final Logger log = LogManager.getLogger(BinPack.class);
 
     public static ScaleDecision scaleDecisionEventConsumerWithLag(ConsumerGroup group, CGMetaData cgdata, Map<Partition, PartitionCalculation> parts) {
-        double maxLagCapacity = cgdata.getDynamicMaxLagCapacity();
+        double maxLagCapacity = cgdata.getDynamicMaxDrainCapacity();
         double maxArrivalRate = cgdata.getDynamicMaxAverageArrivalRate();
 
-        double minLagCapacity = cgdata.getDynamicMinLagCapacity();
+        double minLagCapacity = cgdata.getDynamicMinDrainCapacity();
         double minArrivalRate = cgdata.getDynamicMinAverageArrivalRate();
 
         List<ConsumerCalculation> upScaled = binPackAndScale(new ArrayList<>(parts.values()),
                 maxLagCapacity,
                 maxArrivalRate,
-                PartitionCalculation::getIndexedLagCapacityUpScale,
+                PartitionCalculation::getIndexedDrainDemandUpScale,
                 PartitionCalculation::getIndexedArrivalRateUpScale);
         // UP
         if (upScaled.size() > group.getAssignment().size()) {
@@ -44,7 +44,7 @@ public class BinPack {
         List<ConsumerCalculation> downScaled = binPackAndScale(new ArrayList<>(parts.values()),
                 minLagCapacity,
                 minArrivalRate,
-                PartitionCalculation::getIndexedLagCapacityDownScale,
+                PartitionCalculation::getIndexedDrainDemandDownScale,
                 PartitionCalculation::getIndexedArrivalRateDownScale);
 
         // DOWN
@@ -132,10 +132,10 @@ public class BinPack {
             int i;
             consumers.sort(Collections.reverseOrder());
             for (i = 0; i < group.getAssignment().size(); i++) {
-                if (consumers.get(i).getRemainingLagCapacity() >= currentPartCalc.getIndexedLagCapacityUpScale()
+                if (consumers.get(i).getRemainingLagCapacity() >= currentPartCalc.getIndexedDrainDemandUpScale()
                         && consumers.get(i).getRemainingProcessingCapacity() >= currentPartCalc.getIndexedArrivalRateUpScale()) {
                     consumers.get(i).assignPartition(currentPartCalc.getPartition(),
-                            currentPartCalc.getIndexedLagCapacityUpScale(),
+                            currentPartCalc.getIndexedDrainDemandUpScale(),
                             currentPartCalc.getIndexedArrivalRateUpScale());
                     break;
                 }

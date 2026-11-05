@@ -83,6 +83,6 @@ processing phase.
 | `PRODUCER_ACKS` | Producer acks config. Example : '0', '1' or 'all' | "0" |
 | `HEADERS` | Headers to add to each message, comma separated. Example : 'header1:value1,header2:value2' | "" |
 | `ADDITIONAL_CONFIG` | Additional producer configuration in the form 'key1=value1,key2=value2' | "" |
-| `WORKLOAD` | Workload mapping strategy. Example : 'biased'. DEFAULT VALUE IS DEPRECIATED | "constant" |
+| `WORKLOAD` | Workload mapping strategy. Example : 'batch'. DEFAULT VALUE IS DEPRECIATED | "constant", "stream", "mini_batch" |
 | `SERVER_PORT` | Server port for the health check endpoint | 5002 |
 

@@ -15,7 +15,7 @@ import static fr.unice.scale.latencyaware.controller.constant.Variables.FUP;
 
 public class ConsumerGroup implements NamedEntity {
     // WSLA in seconds
-    double wsla;
+    private double staticLocalWsla;
     private String inputTopic;
     private String consumerName;
     private String kafkaGroupName;
@@ -31,15 +31,15 @@ public class ConsumerGroup implements NamedEntity {
     ConsumerGroup() {
     }
 
-    public ConsumerGroup(String inputTopic, double maxDefinedProcessingRate, double wsla, String consumerName, String groupName, int partitionNumber, KafkaConsumer<byte[], byte[]> kafkaConsumer) {
-        this(inputTopic, 1, maxDefinedProcessingRate, wsla, consumerName, groupName, partitionNumber, kafkaConsumer);
+    public ConsumerGroup(String inputTopic, double maxDefinedProcessingRate, double staticLocalWsla, String consumerName, String groupName, int partitionNumber, KafkaConsumer<byte[], byte[]> kafkaConsumer) {
+        this(inputTopic, 1, maxDefinedProcessingRate, staticLocalWsla, consumerName, groupName, partitionNumber, kafkaConsumer);
     }
 
     public ConsumerGroup(String inputTopic, Integer size, double maxDefinedProcessingRate,
-                         double wsla, String name, String groupName, int partitionNumber, KafkaConsumer<byte[], byte[]> kafkaConsumer) {
+                         double staticLocalWsla, String name, String groupName, int partitionNumber, KafkaConsumer<byte[], byte[]> kafkaConsumer) {
         this.inputTopic = inputTopic;
         this.processingRateFallBack = maxDefinedProcessingRate;
-        this.wsla = wsla;
+        this.staticLocalWsla = staticLocalWsla;
         this.consumerName = name;
         this.kafkaGroupName = groupName;
         this.lastUpScaleDecision = DATE_FORMAT.format(System.currentTimeMillis());
@@ -60,6 +60,10 @@ public class ConsumerGroup implements NamedEntity {
     @Override
     public String getGroupName() {
         return kafkaGroupName;
+    }
+
+    public double getStaticLocalWsla() {
+        return staticLocalWsla;
     }
 
     public List<Consumer> getAssignment() {
@@ -96,10 +100,6 @@ public class ConsumerGroup implements NamedEntity {
 
     public void setProcessingRateFallBack(double processingRateFallBack) {
         this.processingRateFallBack = processingRateFallBack;
-    }
-
-    public double getWsla() {
-        return wsla;
     }
 
     public String getLastUpScaleDecision() {

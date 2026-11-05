@@ -12,15 +12,20 @@ public class GraphDistributionConfig {
 
     private List<NodeDistribution> nodes;
 
+    // the end-to-end latency WSLA defined
+    private Double WSLA = .0;
+
     public GraphDistributionConfig() {
         this.topics = new ArrayList<>();
     }
 
     @JsonCreator
     public GraphDistributionConfig(@JsonProperty("topics") List<EdgeDistribution> topics,
-                                   @JsonProperty("nodes") List<NodeDistribution> nodes) {
+                                   @JsonProperty("nodes") List<NodeDistribution> nodes,
+                                   @JsonProperty("wsla") Double WSLA) {
         this.topics = Objects.requireNonNullElseGet(topics, ArrayList::new);
         this.nodes = nodes;
+        this.WSLA = WSLA / 1000.0;
     }
 
     public List<EdgeDistribution> getEdges() {
@@ -38,5 +43,13 @@ public class GraphDistributionConfig {
 
     public void setNodes(List<NodeDistribution> nodes) {
         this.nodes = nodes;
+    }
+
+    public Double getWSLA() {
+        return WSLA;
+    }
+
+    public void setWSLA(Double WSLA) {
+        this.WSLA = WSLA;
     }
 }

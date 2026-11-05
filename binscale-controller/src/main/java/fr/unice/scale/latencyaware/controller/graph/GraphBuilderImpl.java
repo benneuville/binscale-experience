@@ -17,6 +17,7 @@ public class GraphBuilderImpl implements GraphBuilder {
     @Override
     public Graph<ConsumerGroup> buildGraph(GraphDistributionConfig config) {
         Graph<ConsumerGroup> graph = new Graph<>();
+        graph.setWsla(config.getWSLA());
         for (NodeDistribution node : config.getNodes()) {
 
             Properties props = KafkaConsumerConfig.createProperties(new KafkaConsumerConfig(BOOTSTRAP_SERVERS, node.getInputTopic(), node.getGroupId()));

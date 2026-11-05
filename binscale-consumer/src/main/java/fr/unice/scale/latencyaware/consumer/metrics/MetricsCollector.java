@@ -15,7 +15,8 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
 
-import static fr.unice.scale.latencyaware.common.constant.CommonVariables.*;
+import static fr.unice.scale.latencyaware.common.constant.CommonVariables.EXTERNAL_GROUP_NAME;
+import static fr.unice.scale.latencyaware.common.constant.CommonVariables.HEADER_GROUP_ID_KEY;
 import static fr.unice.scale.latencyaware.common.utils.MetricUtils.MetricVariables;
 import static fr.unice.scale.latencyaware.common.utils.MetricUtils.MetricVariables.*;
 import static fr.unice.scale.latencyaware.consumer.constant.Variables.GROUP_ID;
@@ -85,7 +86,7 @@ public class MetricsCollector {
         }
 
         // export data in logs for Filebeat
-        logger.info("{} latency is {}, insertion time is {}, processing time is {}, event come from partition {} and position {} time for process {} and it is from node {} ",
+/*        logger.info("{} latency is {}, insertion time is {}, processing time is {}, event come from partition {} and position {} time for process {} and it is from node {} ",
                 tcr.key(),
                 currentTimeMillis - tcr.timestamp(),
                 DATE_FORMAT.format(insertionDate),
@@ -93,7 +94,7 @@ public class MetricsCollector {
                 tcr.partition(),
                 tcr.offset(),
                 processTime,
-                groupId);
+                groupId);*/
 
         getLatencyTimeMeasureByPartition(tcr.partition())
                 .setDuration(System.currentTimeMillis() - tcr.timestamp());

@@ -12,7 +12,7 @@ import fr.unice.scale.latencyaware.controller.graph.GraphBuilder;
 import fr.unice.scale.latencyaware.controller.graph.GraphBuilderImpl;
 import fr.unice.scale.latencyaware.controller.metric.prometheus.AdminKafkaLagPrometheusMetricCollector;
 import fr.unice.scale.latencyaware.controller.metric.prometheus.PrometheusMetricCollector;
-import fr.unice.scale.latencyaware.controller.processing.ScalerProcessor;
+import fr.unice.scale.latencyaware.controller.scale_processor.ScalerProcessor;
 import fr.unice.scale.latencyaware.controller.server.AssignmentServer;
 import io.fabric8.kubernetes.client.KubernetesClient;
 import io.fabric8.kubernetes.client.KubernetesClientBuilder;

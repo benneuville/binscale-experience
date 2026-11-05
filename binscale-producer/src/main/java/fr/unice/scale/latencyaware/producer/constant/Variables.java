@@ -39,7 +39,7 @@ public final class Variables extends CommonVariables {
     public static final String HEADERS = EnvUtils.envOrDefault("HEADERS", "");
     @EnvVar(description = "Additional producer configuration in the form 'key1=value1,key2=value2'", defaultValue = "\"\"")
     public static final String ADDITIONAL_CONFIG = EnvUtils.envOrDefault("ADDITIONAL_CONFIG", "");
-    @EnvVar(description = "Workload mapping strategy. Example : 'biased'. DEFAULT VALUE IS DEPRECIATED", defaultValue = "\"constant\"")
+    @EnvVar(description = "Workload mapping strategy. Example : 'batch'. DEFAULT VALUE IS DEPRECIATED", defaultValue = "\"constant\", \"stream\", \"mini_batch\"")
     public static final WorkloadMapping WORKLOAD = EnvUtils.envOrDefault("WORKLOAD", WorkloadMapping.defaultWorkload, WorkloadMapping::getByName);
     @EnvVar(description = "Server port for the health check endpoint")
     public static final Integer SERVER_PORT = EnvUtils.envOrDefault("SERVER_PORT", 5002);

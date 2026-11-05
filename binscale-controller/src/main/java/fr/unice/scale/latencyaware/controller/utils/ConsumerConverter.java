@@ -18,7 +18,7 @@ public class ConsumerConverter {
         return consumers.stream().map(c -> {
                     ConsumerCalculation cc = new ConsumerCalculation(c.getId(), maxCapacity, maxLag);
                     for (Partition p : c.getAssignedPartitions()) {
-                        cc.assignPartition(p, parts.get(p).getIndexedLagCapacityUpScale(), parts.get(p).getIndexedArrivalRateUpScale());
+                        cc.assignPartition(p, parts.get(p).getIndexedDrainDemandUpScale(), parts.get(p).getIndexedArrivalRateUpScale());
                     }
                     return cc;
                 }

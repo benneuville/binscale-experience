@@ -1,4 +1,4 @@
-package fr.unice.scale.latencyaware.controller.processing;
+package fr.unice.scale.latencyaware.controller.scale_processor;
 
 import fr.unice.scale.latencyaware.controller.constant.Action;
 import fr.unice.scale.latencyaware.controller.entity.ConsumerGroup;

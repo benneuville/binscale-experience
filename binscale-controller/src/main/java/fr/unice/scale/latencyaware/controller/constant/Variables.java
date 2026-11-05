@@ -3,7 +3,8 @@ package fr.unice.scale.latencyaware.controller.constant;
 import fr.unice.scale.latencyaware.common.constant.CommonVariables;
 import fr.unice.scale.latencyaware.common.doc.EnvVar;
 import fr.unice.scale.latencyaware.common.utils.EnvUtils;
-import fr.unice.scale.latencyaware.controller.entity.ScalingStrategyMapping;
+import fr.unice.scale.latencyaware.controller.scale_processor.ScalingStrategyMapping;
+import fr.unice.scale.latencyaware.controller.wsla_processor.WslaModeMapper;
 
 public final class Variables extends CommonVariables {
 
@@ -21,7 +22,7 @@ public final class Variables extends CommonVariables {
     @EnvVar(description = "Bootstrap servers. Example : 'localhost:9092'")
     public static final String BOOTSTRAP_SERVERS = EnvUtils.envString("BOOTSTRAP_SERVERS");
     @EnvVar(description = "Path to config file")
-    public static final String TOPICS_CONFIG_PATH = EnvUtils.envOrDefault("TOPICS_CONFIG_PATH", "/config/controller-config.yaml");
+    public static final String CONTROLLER_CONFIG_PATH = EnvUtils.envOrDefault("CONTROLLER_CONFIG_PATH", "/config/controller-config.yaml");
     @EnvVar(description = "Range time in seconds for the metrics calculation")
     public static final Integer REQUEST_TIME_RANGE = EnvUtils.envOrDefault("REQUEST_TIME_RANGE", 2);
     @EnvVar(description = "Range time in seconds for the metrics calculation")
@@ -34,6 +35,8 @@ public final class Variables extends CommonVariables {
     public static final Long WAITING_INTERVAL = EnvUtils.envOrDefault("WAITING_INTERVAL", 250L);
     @EnvVar(description = "Waiting interval (in seconds) before starting the consumer after a scaling operation")
     public static final Double TIME_TO_START_CONSUMER = EnvUtils.envOrDefault("TIME_TO_START_CONSUMER", 1.);
+    @EnvVar
+    public static final WslaModeMapper WSLA_MODE = EnvUtils.envOrDefault("WSLA_MODE", WslaModeMapper.LOCAL, WslaModeMapper::getByName);
 
     public static final String ARRIVAL_SERVICE = "arrivalservice";
 

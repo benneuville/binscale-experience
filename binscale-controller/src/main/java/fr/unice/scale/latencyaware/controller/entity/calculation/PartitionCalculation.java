@@ -10,18 +10,20 @@ public class PartitionCalculation implements Comparable<PartitionCalculation> {
     private final double arrivalRate;
     private final double lagRebalancing;
     private final double lagTTSConsumer;
+    private final double tBudget;
     private double maxLagCapacity; // upscale
     private double minLagCapacity; // downscale
     private double maxArrivalRate; // upscale
     private double minArrivalRate; // downscale
 
     // For non-root
-    public PartitionCalculation(PartitionMetaData metaData, double arrivalRate) {
+    public PartitionCalculation(PartitionMetaData metaData, double arrivalRate, double tBudget) {
         this.partition = metaData.getPartition();
         this.lag = metaData.getLag();
         this.arrivalRate = arrivalRate;
         this.lagRebalancing = metaData.getLagRebalancing();
         this.lagTTSConsumer = metaData.getLagTTSConsumer();
+        this.tBudget = tBudget;
     }
 
     public double getMaxArrivalRate() {
@@ -48,12 +50,12 @@ public class PartitionCalculation implements Comparable<PartitionCalculation> {
         return partition;
     }
 
-    public double getIndexedLagCapacityUpScale() {
-        return Math.min(lag + lagRebalancing + lagTTSConsumer, maxLagCapacity);
+    public double getIndexedDrainDemandUpScale() {
+        return Math.min(tBudget * arrivalRate + lag + lagRebalancing + lagTTSConsumer, maxLagCapacity);
     }
 
-    public double getIndexedLagCapacityDownScale() {
-        return Math.min(lag + lagRebalancing, minLagCapacity);
+    public double getIndexedDrainDemandDownScale() {
+        return Math.min(tBudget * arrivalRate + lag + lagRebalancing, minLagCapacity);
     }
 
     public double getIndexedArrivalRateUpScale() {

@@ -6,7 +6,7 @@ import fr.unice.scale.latencyaware.producer.workload.*;
 import java.util.Arrays;
 
 public enum WorkloadMapping {
-    BIASED("biased", new BatchWorkload()),
+    BIASED("batch", new BatchWorkload()),
     MINI_BATCH("mini_batch", new MiniBatchWorkload()),
     @Deprecated
     CONSTANT("constant", new ConstantWorkload()),

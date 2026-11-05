@@ -80,12 +80,11 @@ public class EventEmission {
     }
 
     private void processEvent(ConsumerRecord<String, EventCustomer> record) {
-        double sleep = 1000. / CONSUMPTION_RATE;
-        if (Double.isFinite(sleep)) {
-            try {
-                Thread.sleep((long) sleep);
-            } catch (InterruptedException e) {
-                throw new RuntimeException(e);
+        double targetNanos = 1_000_000_000. / CONSUMPTION_RATE;
+        if (Double.isFinite(targetNanos) && targetNanos > 0) {
+            long startNanos = System.nanoTime();
+            while (System.nanoTime() - startNanos < targetNanos) {
+                // Busy-wait
             }
         }
     }

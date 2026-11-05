@@ -12,6 +12,8 @@ import static fr.unice.scale.latencyaware.controller.entity.meta_data.Propagated
 
 public class CGMetaData {
     private ConsumerGroup consumerGroup;
+    private Double wsla;
+    private Double emissionTime;
 
     private Map<Partition, PartitionMetaData> partitionsMetaData = new HashMap<>();
     private Map<Consumer, ConsumerMetaData> consumersMetaData = new HashMap<>();
@@ -26,6 +28,9 @@ public class CGMetaData {
         for (Consumer c : consumerGroup.getAssignment()) {
             consumersMetaData.put(c, new ConsumerMetaData(c, 0));
         }
+        //By default, set it at the static value
+        this.wsla = consumerGroup.getStaticLocalWsla();
+        this.emissionTime = 0.;
     }
 
     public double getLag() { // lag requested by partition is the rate during DI
@@ -36,22 +41,46 @@ public class CGMetaData {
         return propagatedMetaData;
     }
 
+    public double getWsla() {
+        return wsla;
+    }
+
+    public void setWsla(double wsla) {
+        this.wsla = wsla;
+    }
+
+    public double getDynamicWsla() {
+        return wsla;
+    }
+
+    public double getTBudget() {
+        return wsla - 1 / getConsumerGroupDynamicProcessingCapacity() - emissionTime;
+    }
+
+    public Double getEmissionTime() {
+        return emissionTime;
+    }
+
+    public void setEmissionTime(double emissionTime) {
+        this.emissionTime = emissionTime;
+    }
+
     public double getAvgTotalInputArrivalRate() {
-        if (partitionsMetaData.values().isEmpty()) {
+        if (partitionsMetaData.isEmpty()) {
             return 0.0;
         }
         return getTotalInputArrivalRate() / partitionsMetaData.size();
     }
 
     public double getAvgTotalExternalArrivalRate() {
-        if (partitionsMetaData.values().isEmpty()) {
+        if (partitionsMetaData.isEmpty()) {
             return 0.0;
         }
         return getTotalExternalArrivalRate() / partitionsMetaData.size();
     }
 
     public double getAvgLag() {
-        if (partitionsMetaData.values().isEmpty()) {
+        if (partitionsMetaData.isEmpty()) {
             return 0.0;
         }
         return getLag() / partitionsMetaData.size();
@@ -74,7 +103,7 @@ public class CGMetaData {
     }
 
     public double getAvgParentArrivalRate() {
-        if (partitionsMetaData.values().isEmpty()) {
+        if (partitionsMetaData.isEmpty()) {
             return 0.0;
         }
         return this.getParentArrivalRate() / partitionsMetaData.size();
@@ -141,16 +170,16 @@ public class CGMetaData {
         this.propagatedMetaData = new HashMap<>();
     }
 
-    public double getFallBackMaxLagCapacity() {
-        return this.consumerGroup.getProcessingRateFallBack() * this.getConsumerGroup().getWsla() * this.getConsumerGroup().getFup();
+    public double getFallBackMaxDrainCapacity() {
+        return this.consumerGroup.getProcessingRateFallBack() * this.getDynamicWsla() * this.getConsumerGroup().getFup();
     }
 
     public double getFallBackMaxAverageArrivalRate() {
         return this.consumerGroup.getProcessingRateFallBack() * this.getConsumerGroup().getFup();
     }
 
-    public double getFallBackMinLagCapacity() {
-        return this.consumerGroup.getProcessingRateFallBack() * this.getConsumerGroup().getWsla() * this.getConsumerGroup().getFdown();
+    public double getFallBackMinDrainCapacity() {
+        return this.consumerGroup.getProcessingRateFallBack() * this.getDynamicWsla() * this.getConsumerGroup().getFdown();
     }
 
     public double getFallBackMinAverageArrivalRate() {
@@ -158,28 +187,22 @@ public class CGMetaData {
     }
 
     public double getConsumerGroupDynamicProcessingCapacity() {
-//        Double processingCapacity = 0.;
-//        for (Consumer consumer : this.consumerGroup.getAssignment()) {
-//            processingCapacity += consumer.getAssignedPartitions().stream().map(partition -> partitionsMetaData.get(partition)).map(PartitionMetaData::getProcessingRate).reduce(0.0, Double::sum) / consumer.getAssignedPartitions().size();
-//
-//        }
-//        return processingCapacity / this.consumerGroup.getAssignment().size();
         double avgProcessingRate = this.consumersMetaData.values().stream().map(ConsumerMetaData::getDynamicProcessingCapacity).filter(d -> d > 0).reduce(0.0, Double::sum) / this.consumersMetaData.size();
         if (avgProcessingRate > 0)
             this.consumerGroup.setProcessingRateFallBack(avgProcessingRate);
         return this.consumerGroup.getProcessingRateFallBack();
     }
 
-    public double getDynamicMaxLagCapacity() {
-        return getConsumerGroupDynamicProcessingCapacity() * this.getConsumerGroup().getWsla() * this.getConsumerGroup().getFup();
+    public double getDynamicMaxDrainCapacity() {
+        return getTBudget() * this.getConsumerGroupDynamicProcessingCapacity() * this.getConsumerGroup().getFup();
     }
 
     public double getDynamicMaxAverageArrivalRate() {
         return getConsumerGroupDynamicProcessingCapacity() * this.getConsumerGroup().getFup();
     }
 
-    public double getDynamicMinLagCapacity() {
-        return getConsumerGroupDynamicProcessingCapacity() * this.getConsumerGroup().getWsla() * this.getConsumerGroup().getFdown();
+    public double getDynamicMinDrainCapacity() {
+        return getTBudget() * this.getConsumerGroupDynamicProcessingCapacity() * this.getConsumerGroup().getFdown();
     }
 
     public double getDynamicMinAverageArrivalRate() {
